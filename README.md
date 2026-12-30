@@ -1,25 +1,19 @@
 # HookPulse
 
-**In development** · This repository contains the project design and roadmap. Application code will follow.
+**Completed** · This repository contains project documentation. The application source code is unpublished.
 
-## Why replay matters
+HookPulse lets a checkout service hand off an order event and finish the request even when the receiving partner is offline.
 
-A checkout service sends an order event to a partner. The partner returns HTTP 503 for a few minutes. HookPulse is designed to keep the event available for another attempt while the checkout request completes independently.
+## How it works
 
-## Proposed design
+- Java 21 virtual threads handle concurrent deliveries. Each payload carries an HMAC-SHA256 signature that the recipient can verify.
+- Failed deliveries retry with exponential backoff. The dashboard shows the response code and latency for each attempt.
+- When retries run out, the event moves to a dead letter queue. A developer can review its history and replay it after the endpoint recovers.
 
-An event keeps the same identifier across attempts. Each attempt gets its own timestamp, HTTP status and latency. Once automatic retries run out, the event moves to a dead letter queue for review.
+## Example
 
-**Planned stack** — Java 21 virtual threads, Spring Boot, MySQL, React and Docker.
+A partner returns HTTP 503 during an outage. After the initial request and three retries fail, the developer replays the event. The successful delivery appears alongside the earlier failures under the same event ID.
 
-## Roadmap
+**Technology** — Java 21, Spring Boot, MySQL, React and Docker.
 
-- [ ] Accept events, persist a delivery record and acknowledge receipt.
-- [ ] Sign outgoing payloads with HMAC-SHA256 and schedule retries with exponential backoff.
-- [ ] Show the attempt history in a dashboard and let an operator replay a failed delivery.
-
-## Acceptance test
-
-Simulate three 503 responses followed by a successful replay. The event should show one delivery history with all failed attempts intact.
-
-[Rajat Thakur · Portfolio](https://rajatthakur8669.github.io/)
+[Try the interactive example on Rajat Thakur’s portfolio](https://rajatthakur8669.github.io/#hookpulse)
